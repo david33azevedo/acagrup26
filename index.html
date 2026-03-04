@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Pontuações - Acagrup 26</title>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#1b5e20,#4caf50);
+padding:20px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 40px rgba(0,0,0,0.3);
+}
+
+h1{
+text-align:center;
+}
+
+select,input,button{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:16px;
+}
+
+button{
+background:#2e7d32;
+color:white;
+border:none;
+font-weight:bold;
+cursor:pointer;
+}
+
+.ranking-item{
+display:flex;
+justify-content:space-between;
+padding:8px 0;
+border-bottom:1px solid #ddd;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Pontuações - Acagrup 26</h1>
+
+<select id="tipo">
+<option value="pais">Pais</option>
+<option value="escuteiros">Escuteiros</option>
+</select>
+
+<select id="equipa"></select>
+
+<input type="number" id="pontos" placeholder="Pontos">
+
+<button onclick="adicionar()">Adicionar Pontuação</button>
+
+<h2>Ranking</h2>
+<div id="ranking"></div>
+
+</div>
+
+<script>
+
+const equipas={
+pais:["Julieta","Agustín","Pepa","Félix"],
+escuteiros:["Isabela","Bruno","Luisa","Camilo","Dolores","António","Mariano","Abuela"]
+};
+
+let dados=[];
+
+const tipo=document.getElementById("tipo");
+const equipa=document.getElementById("equipa");
+const ranking=document.getElementById("ranking");
+
+function atualizarEquipas(){
+equipa.innerHTML="";
+equipas[tipo.value].forEach(e=>{
+equipa.innerHTML+=`<option>${e}</option>`;
+});
+}
+
+tipo.addEventListener("change",()=>{
+atualizarEquipas();
+atualizarRanking();
+});
+
+atualizarEquipas();
+
+function adicionar(){
+
+const eq=equipa.value;
+const tp=tipo.value;
+const pts=parseInt(document.getElementById("pontos").value);
+
+if(isNaN(pts)) return alert("Insere pontos");
+
+dados.push({equipa:eq,tipo:tp,pontos:pts});
+
+document.getElementById("pontos").value="";
+
+atualizarRanking();
+}
+
+function atualizarRanking(){
+
+let totais={};
+
+dados.forEach(d=>{
+if(d.tipo===tipo.value){
+if(!totais[d.equipa]) totais[d.equipa]=0;
+totais[d.equipa]+=d.pontos;
+}
+});
+
+let lista=Object.entries(totais)
+.sort((a,b)=>b[1]-a[1]);
+
+ranking.innerHTML="";
+
+lista.forEach((item,i)=>{
+
+let medalha="";
+if(i===0) medalha="🥇";
+if(i===1) medalha="🥈";
+if(i===2) medalha="🥉";
+
+ranking.innerHTML+=`
+<div class="ranking-item">
+<span>${medalha} ${item[0]}</span>
+<span><strong>${item[1]}</strong></span>
+</div>
+`;
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
